@@ -176,6 +176,10 @@
   .md code { font-family: var(--mono); font-size: .9em; background: var(--muted); padding: 1px 5px; border-radius: 5px }
   .md pre code { background: none; padding: 0 }
   .md a { color: var(--foreground); text-underline-offset: 3px }
+  .head-flex { display: flex; gap: 12px; align-items: flex-start }
+  .head-text { flex: 1; min-width: 0 }
+  .head-tools { display: flex; gap: 2px; flex: none }
+  .ai-bar { position: sticky; bottom: 0; z-index: 5; background: var(--card); border-radius: 0 0 calc(var(--radius) * 1.4) calc(var(--radius) * 1.4) }
   .actions { padding: 16px 22px 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
   .label { font-size: 13px; font-weight: 500; color: var(--muted-foreground); width: 100% }
@@ -250,9 +254,15 @@
   </div>
 
   <article class="card" data-component="Card" data-when="Result" id="result">
-   <header class="result-head">
-    <h1 id="rTitle">작은 변경을 매일 쌓는 팀이 결국 큰 리팩터링을 이기는 이유</h1>
-    <div class="meta"><span id="rAuthor">김하늘</span><span id="rSite" class="badge" data-component="Badge">blog.example.dev</span><span>약 1,356 단어</span></div>
+   <header class="result-head head-flex">
+    <div class="head-text">
+     <h1 id="rTitle">작은 변경을 매일 쌓는 팀이 결국 큰 리팩터링을 이기는 이유</h1>
+     <div class="meta"><span id="rAuthor">김하늘</span><span id="rSite" class="badge" data-component="Badge">blog.example.dev</span><span>약 1,356 단어</span></div>
+    </div>
+    <div class="head-tools">
+     <button class="btn ghost icon" id="copyBtn" data-component="Button" aria-label="복사하기" title="복사하기"><svg viewBox="0 0 24 24" id="icoCopy"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg viewBox="0 0 24 24" id="icoCheck" style="display:none"><path d="M20 6 9 17l-5-5"/></svg></button>
+     <button class="btn ghost icon" id="dlBtn" data-component="Button" aria-label=".md 다운로드" title=".md 다운로드"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+    </div>
    </header>
    <div class="md" id="mdBody">
     <h2>왜 큰 개편은 자주 실패하는가</h2>
@@ -264,11 +274,7 @@
 bun run test &amp;&amp; git commit -m "refactor: extract parser"</code></pre>
     <p>더 자세한 사례는 <a href="#">원문 링크</a>에서 볼 수 있습니다.</p>
    </div>
-   <footer class="actions">
-    <div class="row">
-     <button class="btn outline" id="copyBtn" data-component="Button"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span id="copyLbl">복사하기</span></button>
-     <button class="btn outline" id="dlBtn" data-component="Button"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>.md 다운로드</button>
-    </div>
+   <footer class="actions ai-bar">
     <div class="row" data-component="ToggleGroup" id="presets">
      <span class="label">AI에 함께 보낼 프롬프트 (선택)</span>
      <button class="chip" aria-pressed="false" data-p="요약해줘">요약해줘</button>
@@ -423,9 +429,9 @@ const md = () => $('mdBody').innerText;
 async function toClip(t) { try { await navigator.clipboard.writeText(t); return true } catch { return false } }
 $('copyBtn').onclick = async () => {
   const ok = await toClip(md());
-  $('copyLbl').textContent = ok ? '복사됨' : '복사 실패';
-  if (!ok) say('브라우저가 클립보드 접근을 막았어요. 권한을 확인해 주세요.');
-  setTimeout(() => $('copyLbl').textContent = '복사하기', 1600);
+  $('icoCopy').style.display = ok ? 'none' : ''; $('icoCheck').style.display = ok ? '' : 'none';
+  say(ok ? '본문 Markdown을 복사했어요.' : '브라우저가 클립보드 접근을 막았어요. 권한을 확인해 주세요.');
+  setTimeout(() => { $('icoCopy').style.display = ''; $('icoCheck').style.display = 'none' }, 1600);
 };
 $('dlBtn').onclick = () => {
   const a = document.createElement('a');

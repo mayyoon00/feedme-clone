@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRightIcon, CopyIcon, DownloadIcon } from "lucide-react";
+import { ArrowUpRightIcon, CheckIcon, CopyIcon, DownloadIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -59,8 +59,10 @@ export function ResultCard({
   async function copy() {
     const ok = await writeClipboard(data.markdown);
     setCopied(ok);
-    if (ok) setTimeout(() => setCopied(false), 1600);
-    else say("복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.");
+    if (ok) {
+      setTimeout(() => setCopied(false), 1600);
+      say("본문 Markdown을 복사했어요.");
+    } else say("복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.");
   }
 
   function download() {
@@ -89,34 +91,46 @@ export function ResultCard({
   }
 
   return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle className="text-xl leading-snug text-balance break-keep">
-          {data.title}
-        </CardTitle>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          {data.author && <span>{data.author}</span>}
-          <Badge variant="outline">{data.site}</Badge>
+    <Card className="gap-0 overflow-visible pb-0">
+      <CardHeader className="flex items-start gap-3 border-b pb-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <CardTitle className="text-xl leading-snug text-balance break-keep">
+            {data.title}
+          </CardTitle>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            {data.author && <span>{data.author}</span>}
+            <Badge variant="outline">{data.site}</Badge>
+          </div>
+        </div>
+        <div className="flex shrink-0 gap-0.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="복사하기"
+            title="복사하기"
+            onClick={copy}
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label=".md 다운로드"
+            title=".md 다운로드"
+            onClick={download}
+          >
+            <DownloadIcon />
+          </Button>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="py-5">
         <div className="markdown">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
             {data.markdown}
           </ReactMarkdown>
         </div>
       </CardContent>
-      <CardFooter className="flex-col items-stretch gap-4 border-t">
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={copy}>
-            <CopyIcon data-icon="inline-start" />
-            {copied ? "복사됨" : "복사하기"}
-          </Button>
-          <Button variant="outline" onClick={download}>
-            <DownloadIcon data-icon="inline-start" />
-            .md 다운로드
-          </Button>
-        </div>
+      <CardFooter className="sticky bottom-0 z-10 flex-col items-stretch gap-3 rounded-b-xl border-t bg-card py-4">
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-muted-foreground">
             AI에 함께 보낼 프롬프트 (선택)
